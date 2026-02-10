@@ -1,0 +1,139 @@
+# Digital Vending Machine
+
+## 1. Project Overview
+This project involves the design and simulation of a **Vending Machine Controller**
+using digital logic gates and memory modules within the **Logisim** environment.
+The system allows users to insert currency (RON), select specific products, and
+complete transactions based on available funds and inventory stock.
+
+---
+
+## 2. System Architecture
+The circuit operates as a **sequential digital system**. It utilizes a central
+datapath for processing currency and inventory, controlled by user inputs and
+feedback from memory modules.
+
+### Key Functional Blocks
+- **Input Interface**: Handles currency insertion and product selection  
+- **Memory Unit**: Uses ROM for pricing and RAM for inventory tracking  
+- **Arithmetic Logic Unit (ALU)**: Performs addition for depositing money and
+  subtraction for purchasing items  
+- **Control Unit**: Logic gates that validate transactions (`valid_buy`)  
+- **Display Interface**: Hexadecimal / 7-segment displays showing **Price**,
+  **Balance**, and **Stock**
+
+---
+
+## 3. Component Analysis
+
+### 3.1 Input Module
+The system accepts inputs via buttons and processes them using **Priority Encoders**.
+
+#### Currency Input
+- Two inputs labeled **RON1** and **RON5**
+- Allow the user to add funds to the system
+- A priority encoder ensures that simultaneous coin insertions are handled
+  sequentially or by priority
+
+#### Product Selection
+Four products are available:
+1. apa  
+2. pepsi  
+3. bueno  
+4. sandvis  
+
+These inputs are fed into a priority encoder that generates a **2-bit address**
+used to access the memory modules.
+
+---
+
+### 3.2 Memory Subsystem
+
+#### ROM (Read-Only Memory) – 4 × 8
+- **Function**: Stores the fixed price of each product
+- **Stored Data**:
+  - Address 0 → `03`
+  - Address 1 → `05`
+  - Address 2 → `07`
+  - Address 3 → `06`
+
+These values correspond to the prices of the four available products.
+
+#### RAM (Random Access Memory) – 4 × 8
+- **Function**: Stores the current inventory (stock) count for each product
+- **Operation**:
+  - When a purchase is completed, the value at the selected address is decremented
+  - When restock is triggered, the inventory is replenished to a predefined value
+
+---
+
+### 3.3 Arithmetic and Datapath
+
+- **Current Balance Register**  
+  An 8-bit register that stores the total money inserted by the user
+
+- **Adder**  
+  Adds the value of the inserted coin (RON1 or RON5) to the current balance
+
+- **Subtractor**  
+  Subtracts the selected product price (from ROM) from the current balance during
+  a valid purchase
+
+#### Comparators
+- **Price Comparator**  
+  Compares *Current Balance* with *Product Price*  
+  Output is HIGH if `Balance ≥ Price`
+
+- **Stock Comparator**  
+  Checks whether the stock value stored in RAM is greater than zero
+
+---
+
+### 3.4 Display Output
+Three 7-segment display clusters provide real-time feedback:
+
+1. **Left Display** – Shows the price of the currently selected item (ROM output)
+2. **Center Display** – Shows the current balance (Balance Register output)
+3. **Right Display** – Shows the remaining stock (RAM output)
+
+---
+
+## 4. Operational Logic Flow
+
+### 4.1 Add Money Cycle
+1. The user presses **RON1** or **RON5**
+2. The value is routed through a **Multiplexer (MUX)** to the Adder
+3. The Adder computes  
+   `Current Balance + Coin Value`
+4. The result is stored back into the Balance Register on the next clock edge
+
+---
+
+### 4.2 Buy Cycle
+1. The user selects a product (e.g., *apa*)
+2. The priority encoder generates the corresponding address (e.g., `00`)
+3. ROM outputs the price, and RAM outputs the current stock
+4. The user presses the **Buy** button
+5. The `valid_buy` signal is generated if:
+   - Buy button is pressed **AND**
+   - Balance ≥ Price **AND**
+   - Stock > 0
+6. If all conditions are satisfied:
+   - The Subtractor updates the balance
+   - The stock value is decremented by 1
+   - The signal `schimb_cant` enables writing the new value to RAM
+
+---
+
+### 4.3 Restocking
+The **restock** input bypasses the decrement logic and allows the RAM values to be
+reset or refilled to a default stock level of **10** units per product.
+
+---
+
+## 5. Conclusion
+The **Vending Machine Controller** is a robust digital system demonstrating the
+practical application of **combinational logic** (encoders, adders, comparators)
+and **sequential logic** (registers, RAM, counters).  
+It successfully simulates the core financial and inventory management aspects of
+a real-world vending machine.
